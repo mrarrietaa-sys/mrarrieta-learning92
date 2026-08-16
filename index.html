@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>A / AN — Reto de pronunciación contrarreloj (Instrucciones en español)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:        #171313;
+    --red:        #F1414D;
+    --red-deep:   #D22A36;
+    --pink:       #F8B3B8;
+    --pink-soft:  #FDE6E8;
+    --white:      #FFFFFF;
+    --gray:       #8B7F81;
+    --green:      #2FAE63;
+    --r-lg: 26px;
+    --r-md: 16px;
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  html,body{ height:100%; }
+
+  body{
+    font-family:'Inter', sans-serif;
+    background:var(--white);
+    color:var(--ink);
+    min-height:100vh;
+    padding:36px 18px;
+    position:relative;
+    overflow-x:hidden;
+  }
+
+  .bg-blob{ position:fixed; border-radius:50%; filter:blur(60px); z-index:0; opacity:0.7; }
+  .bg-blob.b1{ width:360px; height:360px; background:var(--pink-soft); top:-140px; right:-120px; }
+  .bg-blob.b2{ width:320px; height:320px; background:var(--pink-soft); bottom:-140px; left:-120px; }
+
+  .stage{ max-width:620px; margin:0 auto; position:relative; z-index:1; }
+
+  /* ---------- Persistent header ---------- */
+  .header-row{
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:26px;
+  }
+  .m1-badge{
+    width:44px; height:44px; border-radius:12px;
+    background:var(--red); color:var(--white);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Poppins',sans-serif; font-weight:800; font-size:16px;
+    box-shadow:0 6px 12px -4px rgba(241,65,77,0.55);
+  }
+  .m1-label{
+    font-family:'Poppins',sans-serif; font-weight:800; font-size:16px;
+    color:var(--ink);
+  }
+  .m1-label span{ color:var(--red); }
+
+  .meta-row{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px; gap:10px; flex-wrap:wrap;
+  }
+  .q-count{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:13px;
+    letter-spacing:0.04em; color:var(--ink); text-transform:uppercase;
+  }
+  .dots{ display:flex; gap:6px; flex-wrap:wrap; max-width:220px; }
+  .dot{
+    width:10px; height:10px; border-radius:50%;
+    border:2px solid var(--pink);
+    background:transparent;
+    transition:background .25s ease, border-color .25s ease;
+  }
+  .dot.current{ background:var(--ink); border-color:var(--ink); }
+  .dot.done{ background:var(--red); border-color:var(--red); }
+
+  .score-badge{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:13px;
+    color:var(--red); background:var(--white);
+    border:2.5px solid var(--red);
+    padding:8px 16px; border-radius:999px;
+    white-space:nowrap;
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{ display:none; }
+  .screen.active{ display:block; animation:fadeUp .45s ease both; }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(12px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  /* ---------- WELCOME ---------- */
+
+  .welcome{ text-align:center; padding:36px 18px 10px; }
+
+  .eyebrow-pill{
+    display:inline-flex; align-items:center; gap:7px;
+    background:var(--ink); color:var(--white);
+    font-family:'Inter',sans-serif; font-weight:700; font-size:12px;
+    letter-spacing:0.1em; text-transform:uppercase;
+    padding:9px 18px; border-radius:999px;
+    margin-bottom:26px;
+  }
+
+  h1.title{
+    position:relative; display:inline-block;
+    font-family:'Poppins',sans-serif; font-weight:900;
+    font-size:clamp(40px,10vw,68px);
+    text-transform:uppercase;
+    color:var(--ink);
+    letter-spacing:-0.01em;
+    line-height:1;
+    margin-bottom:22px;
+  }
+  h1.title::after{
+    content:""; position:absolute; left:2%; right:2%; bottom:-8px;
+    height:15px; background:var(--red); border-radius:8px;
+  }
+
+  p.lead{
+    font-size:17px; font-weight:700; color:var(--ink);
+    margin-bottom:6px;
+  }
+  p.sub-lead{
+    font-size:14px; color:var(--gray); margin-bottom:34px;
+  }
+
+  .preview-row{
+    display:flex; gap:14px; justify-content:center; flex-wrap:wrap;
+    margin-bottom:32px;
+  }
+  .chip-preview{
+    position:relative;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:16px;
+    background:var(--white); color:var(--ink);
+    border:2.5px solid var(--red);
+    border-radius:14px;
+    padding:14px 22px;
+  }
+  .chip-preview::before{
+    content:""; position:absolute; left:18px; bottom:-9px;
+    border-left:8px solid transparent; border-right:8px solid transparent;
+    border-top:8px solid var(--red);
+  }
+  .chip-preview::after{
+    content:""; position:absolute; left:20px; bottom:-6px;
+    border-left:6px solid transparent; border-right:6px solid transparent;
+    border-top:6px solid var(--white);
+  }
+
+  .info-box{
+    text-align:left; background:var(--pink-soft); border:2.5px dashed var(--pink);
+    border-radius:var(--r-md); padding:18px 20px; margin:0 0 34px;
+    font-size:13.5px; color:var(--ink); line-height:1.55;
+  }
+  .info-box strong{ color:var(--red-deep); }
+  .info-note{ font-size:12.5px; color:var(--gray); font-style:italic; margin-top:12px; }
+
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:15px;
+    border-radius:999px;
+    padding:17px 32px;
+    cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:9px;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    border:none;
+  }
+  .btn:focus-visible{ outline:3px solid var(--pink); outline-offset:3px; }
+
+  .btn-primary{
+    background:var(--red); color:var(--white);
+    border:3px solid var(--ink);
+    box-shadow:4px 5px 0 var(--ink);
+    width:100%; max-width:340px;
+  }
+  .btn-primary:hover{ transform:translate(-2px,-2px); box-shadow:6px 7px 0 var(--ink); }
+  .btn-primary:active{ transform:translate(1px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .btn-primary:disabled{
+    background:var(--pink); border-color:var(--pink);
+    box-shadow:none; cursor:not-allowed; transform:none;
+  }
+
+  .btn-ghost{
+    background:var(--white); color:var(--ink);
+    border:3px solid var(--ink);
+    box-shadow:3px 4px 0 rgba(23,19,19,0.18);
+  }
+  .btn-ghost:hover{ transform:translate(-2px,-2px); box-shadow:5px 6px 0 rgba(23,19,19,0.18); }
+  .btn-ghost:active{ transform:translate(1px,2px); box-shadow:1px 1px 0 rgba(23,19,19,0.18); }
+
+  .btn-sm{
+    font-size:13px; padding:10px 18px; border-radius:999px;
+    background:var(--white); color:var(--ink);
+    border:2.5px solid var(--ink);
+    box-shadow:2.5px 3px 0 rgba(23,19,19,0.18);
+  }
+  .btn-sm:hover{ transform:translate(-1px,-1px); box-shadow:3.5px 4px 0 rgba(23,19,19,0.18); }
+  .btn-sm:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(23,19,19,0.18); }
+  .btn-sm.recording{ background:var(--red); color:var(--white); border-color:var(--ink); animation:pulseRec 1s ease-in-out infinite; }
+  @keyframes pulseRec{ 0%,100%{ box-shadow:2.5px 3px 0 rgba(23,19,19,0.18);} 50%{ box-shadow:2.5px 3px 0 rgba(23,19,19,0.18), 0 0 0 6px rgba(241,65,77,0.25);} }
+
+  /* ---------- ACTIVITY CARD ---------- */
+
+  .card{
+    background:var(--white);
+    border:3px solid var(--ink);
+    border-radius:var(--r-lg);
+    box-shadow:9px 10px 0 var(--red);
+    padding:32px 30px;
+    margin-bottom:20px;
+  }
+
+  .card-label{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:14px;
+    letter-spacing:0.04em; text-transform:uppercase;
+    color:var(--red); margin-bottom:8px;
+  }
+  .card-sub{ font-size:14px; color:var(--gray); margin-bottom:22px; }
+
+  .field-label{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:12.5px;
+    letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--ink); margin-bottom:10px;
+  }
+
+  .photo-frame{
+    position:relative;
+    background:var(--pink-soft);
+    border:2.5px solid var(--ink);
+    border-radius:var(--r-md);
+    overflow:hidden;
+    aspect-ratio:1/1;
+    max-width:280px;
+    margin:0 auto 22px;
+    box-shadow:5px 6px 0 var(--pink);
+  }
+  .photo-frame img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .photo-frame .img-loading{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:var(--gray); font-size:13px; font-weight:600;
+  }
+
+  .listen-row{ display:flex; justify-content:center; margin-bottom:26px; }
+  .btn-listen{
+    background:var(--ink); color:var(--white);
+    border:none; border-radius:999px;
+    font-family:'Inter',sans-serif; font-weight:700; font-size:13.5px;
+    padding:12px 22px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    box-shadow:3px 4px 0 var(--pink);
+    transition:transform .15s ease;
+  }
+  .btn-listen:hover{ transform:translate(-2px,-2px); }
+  .btn-listen:active{ transform:translate(1px,2px); }
+  .btn-listen svg{ width:16px; height:16px; }
+  .btn-listen.speaking{ animation:speakPulse .7s ease-in-out infinite; }
+  @keyframes speakPulse{ 0%,100%{ opacity:1;} 50%{ opacity:.6;} }
+
+  .options-zone{ display:flex; flex-direction:column; gap:12px; margin-bottom:8px; }
+
+  .option-card{
+    position:relative;
+    display:flex; align-items:center; gap:14px;
+    background:var(--white); color:var(--ink);
+    border:2.5px solid var(--ink);
+    border-radius:var(--r-md);
+    padding:14px 18px;
+    cursor:pointer;
+    font-family:'Inter',sans-serif;
+    text-align:left;
+    transition:transform .12s ease, background .12s ease, color .12s ease, border-color .12s ease;
+  }
+  .option-card:hover{ transform:translateY(-2px); }
+  .option-card:focus-visible{ outline:3px solid var(--pink); outline-offset:2px; }
+  .option-letter{
+    flex:0 0 auto; width:32px; height:32px; border-radius:9px;
+    background:var(--pink-soft); color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:14px; border:2px solid var(--ink);
+  }
+  .option-word{ font-weight:700; font-size:17px; text-transform:uppercase; letter-spacing:0.02em; }
+  .option-check{ margin-left:auto; width:22px; height:22px; flex:0 0 auto; display:none; }
+
+  .option-card.is-correct{ background:var(--red); color:var(--white); border-color:var(--ink); }
+  .option-card.is-correct .option-letter{ background:var(--ink); color:var(--white); border-color:var(--white); }
+  .option-card.is-correct .option-check{ display:block; }
+  .option-card.is-wrong{ background:var(--pink-soft); color:var(--red-deep); border-color:var(--red); }
+  .option-card.is-wrong .option-check{ display:block; }
+  .option-card.is-disabled{ cursor:default; }
+  .option-card.is-muted{ opacity:0.5; }
+
+  .feedback-toast{
+    display:none; align-items:center; gap:10px;
+    font-family:'Inter',sans-serif; font-weight:800; font-size:14px;
+    padding:13px 18px; border-radius:var(--r-md);
+    margin:18px 0 0;
+    border:2.5px solid var(--ink);
+  }
+  .feedback-toast.show{ display:flex; animation:popIn .3s cubic-bezier(.34,1.56,.64,1); }
+  @keyframes popIn{ from{ opacity:0; transform:scale(.92) translateY(-4px);} to{ opacity:1; transform:scale(1) translateY(0);} }
+  .feedback-toast.correct{ background:var(--red); color:var(--white); box-shadow:3px 4px 0 var(--ink); }
+  .feedback-toast.incorrect{ background:var(--white); color:var(--red); box-shadow:3px 4px 0 var(--pink); border-color:var(--red); }
+  .feedback-toast svg{ width:18px; height:18px; flex-shrink:0; }
+
+  .shake{ animation:shake .4s ease; }
+  @keyframes shake{
+    10%,90%{ transform:translateX(-2px); }
+    20%,80%{ transform:translateX(4px); }
+    30%,50%,70%{ transform:translateX(-7px); }
+    40%,60%{ transform:translateX(7px); }
+  }
+
+  /* ---------- RECORD YOUR VOICE ---------- */
+  .record-panel{
+    display:none;
+    margin-top:20px;
+    background:var(--pink-soft);
+    border:2.5px dashed var(--pink);
+    border-radius:var(--r-md);
+    padding:18px 18px 16px;
+  }
+  .record-panel.show{ display:block; animation:popIn .3s ease both; }
+  .record-title{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:12.5px;
+    letter-spacing:0.05em; text-transform:uppercase; color:var(--red-deep);
+    margin-bottom:6px; display:flex; align-items:center; gap:6px;
+  }
+  .record-desc{ font-size:13px; color:var(--gray); margin-bottom:14px; line-height:1.5; }
+  .record-controls{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .record-status{ font-size:12.5px; font-weight:700; color:var(--ink); }
+  .record-audio{ margin-top:12px; width:100%; }
+  .record-note{ font-size:12px; color:var(--gray); margin-top:10px; font-style:italic; }
+
+  .action-row{ display:flex; gap:14px; margin-top:22px; }
+  .action-row .btn{ flex:1; }
+
+  /* ---------- VOICE SPEED CHALLENGE ---------- */
+  .challenge-top{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; margin-bottom:16px; flex-wrap:wrap;
+  }
+  .timer-pill{
+    display:flex; align-items:center; gap:7px;
+    font-family:'Poppins',sans-serif; font-weight:900; font-size:22px;
+    background:var(--ink); color:var(--white);
+    border-radius:999px; padding:8px 18px 8px 14px;
+    transition:background .2s ease;
+  }
+  .timer-pill svg{ width:18px; height:18px; }
+  .timer-pill.urgent{ background:var(--red); animation:timerPulse .6s ease-in-out infinite; }
+  @keyframes timerPulse{ 0%,100%{ transform:scale(1);} 50%{ transform:scale(1.06);} }
+
+  .streak-pill{
+    display:flex; align-items:center; gap:6px;
+    font-family:'Inter',sans-serif; font-weight:800; font-size:13px;
+    color:var(--red-deep); background:var(--pink-soft);
+    border:2px solid var(--pink); border-radius:999px; padding:7px 14px;
+  }
+
+  .timer-track{
+    height:8px; background:var(--pink-soft); border:2px solid var(--ink);
+    border-radius:99px; overflow:hidden; margin-bottom:22px;
+  }
+  .timer-fill{ height:100%; width:100%; background:var(--red); transition:width 1s linear; }
+
+  .challenge-photo-frame{
+    position:relative;
+    background:var(--pink-soft);
+    border:2.5px solid var(--ink);
+    border-radius:var(--r-md);
+    overflow:hidden;
+    aspect-ratio:16/9;
+    margin:0 auto 14px;
+    box-shadow:5px 6px 0 var(--pink);
+  }
+  .challenge-photo-frame img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .challenge-photo-frame .img-loading{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    color:var(--gray); font-size:13px; font-weight:600;
+  }
+  .challenge-photo-frame.shake{ animation:shake .4s ease; }
+
+  .challenge-word{
+    text-align:center;
+    font-family:'Poppins',sans-serif; font-weight:900;
+    font-size:clamp(24px,6vw,32px);
+    text-transform:uppercase;
+    color:var(--ink); letter-spacing:0.01em;
+    margin:4px 0 16px;
+    display:flex; align-items:center; justify-content:center; gap:10px;
+  }
+  .btn-mini-listen-lg{
+    flex:0 0 auto; width:32px; height:32px; border-radius:50%;
+    background:var(--ink); color:var(--white); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .btn-mini-listen-lg svg{ width:15px; height:15px; }
+  .btn-mini-listen-lg.speaking{ animation:speakPulse .7s ease-in-out infinite; }
+
+  .mic-row{ display:flex; justify-content:center; margin-bottom:10px; }
+  .btn-mic{
+    background:var(--red); color:var(--white);
+    border:3px solid var(--ink); border-radius:999px;
+    font-family:'Inter',sans-serif; font-weight:800; font-size:15px;
+    padding:16px 30px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:10px;
+    box-shadow:4px 5px 0 var(--ink);
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-mic:hover{ transform:translate(-2px,-2px); box-shadow:6px 7px 0 var(--ink); }
+  .btn-mic:active{ transform:translate(1px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .btn-mic svg{ width:20px; height:20px; flex-shrink:0; }
+  .btn-mic:disabled{ cursor:default; opacity:0.6; }
+  .btn-mic.listening{ background:var(--ink); animation:micPulse 1s ease-in-out infinite; }
+  .btn-mic.correct{ background:var(--green,#2FAE63); border-color:var(--ink); opacity:1; }
+  .btn-mic.wrong{ background:var(--pink-soft); color:var(--red-deep); border-color:var(--red); opacity:1; }
+  @keyframes micPulse{
+    0%,100%{ box-shadow:4px 5px 0 var(--ink); }
+    50%{ box-shadow:4px 5px 0 var(--ink), 0 0 0 9px rgba(241,65,77,0.28); }
+  }
+
+  .mic-status{
+    text-align:center; font-size:12.5px; font-weight:700; color:var(--gray);
+    min-height:18px; margin-bottom:6px;
+  }
+
+  .final-stats-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px;
+    margin:0 0 24px;
+  }
+  .final-stat{
+    background:var(--pink-soft); border:2px solid var(--pink); border-radius:var(--r-md);
+    padding:14px 10px; text-align:center;
+  }
+  .final-stat-value{
+    font-family:'Poppins',sans-serif; font-weight:900; font-size:26px; color:var(--red);
+  }
+  .final-stat-label{
+    font-family:'Inter',sans-serif; font-weight:700; font-size:11px;
+    letter-spacing:0.05em; text-transform:uppercase; color:var(--gray); margin-top:2px;
+  }
+
+  .answer-log{
+    text-align:left; margin-bottom:24px;
+  }
+  .answer-log-title{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:12.5px;
+    letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--ink); margin-bottom:10px;
+  }
+  .answer-log-list{
+    max-height:320px; overflow-y:auto;
+    display:flex; flex-direction:column; gap:8px;
+    padding-right:4px;
+  }
+  .answer-log-row{
+    background:var(--white); border:2px solid var(--ink); border-radius:var(--r-md);
+    padding:10px 12px;
+  }
+  .answer-log-head{
+    display:flex; align-items:center; gap:8px; margin-bottom:6px;
+  }
+  .answer-log-icon{
+    flex:0 0 auto; width:22px; height:22px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--white);
+  }
+  .answer-log-icon.ok{ background:var(--red); }
+  .answer-log-icon.no{ background:var(--gray); }
+  .answer-log-icon svg{ width:12px; height:12px; }
+  .answer-log-word{
+    font-family:'Inter',sans-serif; font-weight:800; font-size:13.5px;
+    color:var(--ink); text-transform:lowercase;
+  }
+  .answer-log-audio{ width:100%; height:32px; }
+  .answer-log-empty{
+    text-align:center; font-size:12.5px; color:var(--gray); font-style:italic; padding:10px;
+  }
+
+  /* ---------- FINAL ---------- */
+
+  .final-card{ text-align:center; padding:48px 32px 40px; }
+
+  .trophy-wrap{
+    width:88px; height:88px; margin:0 auto 22px;
+    background:var(--red); border-radius:22px;
+    border:3px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:4px 5px 0 var(--pink);
+    transform:rotate(-4deg);
+    animation:trophyPop .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes trophyPop{ 0%{ transform:scale(0) rotate(-24deg);} 100%{ transform:scale(1) rotate(-4deg);} }
+  .trophy-wrap svg{ width:42px; height:42px; }
+
+  h2.final-title{
+    font-family:'Poppins',sans-serif; font-weight:900; text-transform:uppercase;
+    font-size:28px; margin-bottom:8px;
+  }
+  p.final-sub{ color:var(--gray); font-size:14.5px; margin-bottom:28px; }
+
+  .score-display{
+    display:inline-flex; align-items:baseline; gap:6px;
+    font-family:'Poppins',sans-serif; font-weight:900;
+    font-size:50px; color:var(--red);
+    margin-bottom:4px;
+  }
+  .score-display span.of{ font-size:22px; color:var(--gray); font-weight:700; }
+  .score-label{
+    font-family:'Inter',sans-serif; font-weight:800;
+    font-size:12px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--gray); margin-bottom:28px;
+  }
+
+  .progress-track{
+    height:12px; background:var(--pink-soft); border:2px solid var(--ink);
+    border-radius:99px; overflow:hidden; margin-bottom:32px;
+  }
+  .progress-fill{ height:100%; width:0%; background:var(--red); transition:width 1s cubic-bezier(.22,1,.36,1); }
+
+  .final-btn-row{ display:flex; flex-direction:column; gap:12px; align-items:center; }
+  .final-btn-row .btn{ width:100%; max-width:340px; }
+
+  @media (max-width:480px){
+    .card{ padding:24px 18px; }
+    .final-card{ padding:40px 20px 34px; }
+    .welcome{ padding:26px 10px 6px; }
+    .action-row{ flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-blob b1" aria-hidden="true"></div>
+<div class="bg-blob b2" aria-hidden="true"></div>
+
+<audio id="tts-audio" preload="none" style="display:none;"></audio>
+
+<div class="stage">
+
+  <div class="header-row">
+    <div class="m1-badge">M1</div>
+    <div class="m1-label">MODULE <span>1</span></div>
+  </div>
+
+  <!-- ============ WELCOME SCREEN ============ -->
+  <section class="screen active" id="screen-welcome">
+    <div class="welcome">
+      <div class="eyebrow-pill">✦ Reto de pronunciación contrarreloj</div>
+      <h1 class="title">A / AN</h1>
+      <p class="lead">Tienes 90 segundos. Mira el animal, toca el micrófono y dilo en voz alta.</p>
+      <p class="sub-lead">La app escucha tu pronunciación y te dice al instante si acertaste.</p>
+
+      <div class="preview-row" aria-hidden="true">
+        <div class="chip-preview">a cat</div>
+        <div class="chip-preview">an owl</div>
+      </div>
+
+      <div class="info-box">
+        <strong>Instrucciones:</strong> al tocar “Empezar” comienza una cuenta regresiva de <strong>90 segundos</strong>. Verás una fotografía real de un animal y su nombre en inglés: toca el botón de <strong>micrófono</strong> y di en voz alta el artículo y la palabra, por ejemplo <strong>“a cat”</strong> o <strong>“an owl”</strong>. La aplicación escuchará tu pronunciación y te dirá si acertaste, sumando puntos y racha automáticamente antes de pasar al siguiente animal. Puedes tocar el ícono 🔊 para escuchar la palabra sola (sin el artículo) antes de responder. Al terminar el tiempo podrás <strong>escuchar todas tus propias grabaciones</strong> de la sesión.
+        <div class="info-note">Funciona mejor en Google Chrome, ya que usa reconocimiento de voz. Si tu navegador no lo permite, podrás grabar tu voz igualmente y luego verás la respuesta correcta para comparar.</div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-start">
+        EMPEZAR RETO
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ============ ACTIVITY SCREEN (VOICE SPEED CHALLENGE) ============ -->
+  <section class="screen" id="screen-activity">
+    <div class="card">
+      <div class="challenge-top">
+        <div class="timer-pill" id="timer-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+          <span id="timer-value">1:30</span>
+        </div>
+        <div class="streak-pill">🔥 RACHA: <span id="streak-value">0</span></div>
+        <div class="score-badge">ACIERTOS: <span id="score-value">0</span></div>
+      </div>
+
+      <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+
+      <div class="card-label">¿A o AN?</div>
+      <div class="card-sub">Toca el micrófono y di el artículo y la palabra en voz alta.</div>
+
+      <div class="challenge-photo-frame" id="photo-frame">
+        <div class="img-loading" id="img-loading">Cargando imagen…</div>
+        <img id="question-img" alt="" />
+      </div>
+
+      <div class="challenge-word">
+        <span id="challenge-word-text"></span>
+        <button type="button" class="btn-mini-listen-lg" id="btn-listen" aria-label="Escuchar palabra">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+        </button>
+      </div>
+
+      <div class="mic-row">
+        <button class="btn-mic" id="btn-mic" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><path d="M12 19v4M8 23h8"/></svg>
+          <span id="mic-label">TOCA Y HABLA</span>
+        </button>
+      </div>
+      <div class="mic-status" id="mic-status"></div>
+
+      <div class="feedback-toast" id="feedback-toast"></div>
+    </div>
+  </section>
+
+  <!-- ============ FINAL SCREEN ============ -->
+  <section class="screen" id="screen-final">
+    <div class="card final-card">
+      <div class="trophy-wrap">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M7 5H4a1 1 0 00-1 1v1a4 4 0 004 4M17 5h3a1 1 0 011 1v1a4 4 0 01-4 4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2 class="final-title">¡Se acabó el tiempo!</h2>
+      <p class="final-sub">Este fue tu resultado del reto de pronunciación.</p>
+
+      <div class="score-display"><span id="final-score">0</span></div>
+      <div class="score-label">Respuestas correctas</div>
+
+      <div class="final-stats-grid">
+        <div class="final-stat">
+          <div class="final-stat-value" id="final-attempts">0</div>
+          <div class="final-stat-label">Respondidas</div>
+        </div>
+        <div class="final-stat">
+          <div class="final-stat-value" id="final-accuracy">0%</div>
+          <div class="final-stat-label">Precisión</div>
+        </div>
+        <div class="final-stat" style="grid-column:1 / -1;">
+          <div class="final-stat-value" id="final-best-streak">0</div>
+          <div class="final-stat-label">Mejor racha 🔥</div>
+        </div>
+      </div>
+
+      <div class="answer-log">
+        <div class="answer-log-title">🎧 Escucha tus propias grabaciones</div>
+        <div class="answer-log-list" id="answer-log-list"></div>
+      </div>
+
+      <div class="final-btn-row">
+        <button class="btn btn-primary" id="btn-retry">JUGAR DE NUEVO</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+
+  // ---- 25 animals, all confirmed from the Liveworksheets "Article A-AN" screenshots (resource 1651408) ----
+  // (The worksheet's separate "Complete" section — monster, zombie, witch, alien, dragon, unicorn, etc. —
+  // was left out: those are fictional/fantasy creatures with no real photographs to use.)
+  const QUESTIONS = [
+    { word:'iguana', correct:'an', img:'https://images.pexels.com/photos/751698/pexels-photo-751698.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'una iguana' },
+    { word:'cat', correct:'a', img:'https://images.pexels.com/photos/28119304/pexels-photo-28119304.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un gato' },
+    { word:'kangaroo', correct:'a', img:'https://images.pexels.com/photos/30069931/pexels-photo-30069931.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un canguro' },
+    { word:'snake', correct:'a', img:'https://images.pexels.com/photos/1313578/pexels-photo-1313578.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'una serpiente' },
+    { word:'mosquito', correct:'a', img:'https://images.pexels.com/photos/6439698/pexels-photo-6439698.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un mosquito' },
+    { word:'octopus', correct:'an', img:'https://images.pexels.com/photos/3046629/pexels-photo-3046629.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un pulpo' },
+    { word:'pig', correct:'a', img:'https://images.pexels.com/photos/4602350/pexels-photo-4602350.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un cerdo' },
+    { word:'elk', correct:'an', img:'https://images.pexels.com/photos/36169672/pexels-photo-36169672.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un alce' },
+    { word:'wild boar', correct:'a', img:'https://images.pexels.com/photos/29252168/pexels-photo-29252168.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un jabalí' },
+    { word:'hippo', correct:'a', img:'https://images.pexels.com/photos/33972781/pexels-photo-33972781.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un hipopótamo' },
+    { word:'horse', correct:'a', img:'https://images.pexels.com/photos/13340061/pexels-photo-13340061.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un caballo' },
+    { word:'rhinoceros', correct:'a', img:'https://images.pexels.com/photos/28679791/pexels-photo-28679791.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un rinoceronte' },
+    { word:'monkey', correct:'a', img:'https://images.pexels.com/photos/18938046/pexels-photo-18938046.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un mono' },
+    { word:'frog', correct:'a', img:'https://images.pexels.com/photos/17308577/pexels-photo-17308577.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'una rana' },
+    { word:'elephant', correct:'an', img:'https://images.pexels.com/photos/25754094/pexels-photo-25754094.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un elefante' },
+    { word:'piranha', correct:'a', img:'https://images.pexels.com/photos/34632414/pexels-photo-34632414.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'una piraña' },
+    { word:'hyena', correct:'a', img:'https://images.pexels.com/photos/25950515/pexels-photo-25950515.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'una hiena' },
+    { word:'donkey', correct:'a', img:'https://images.pexels.com/photos/11272584/pexels-photo-11272584.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un burro' },
+    { word:'hen', correct:'a', img:'https://images.pexels.com/photos/38365059/pexels-photo-38365059.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'una gallina' },
+    { word:'bear', correct:'a', img:'https://images.pexels.com/photos/3048718/pexels-photo-3048718.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un oso' },
+    { word:'wolf', correct:'a', img:'https://images.pexels.com/photos/30004291/pexels-photo-30004291.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un lobo' },
+    { word:'alligator', correct:'an', img:'https://images.pexels.com/photos/36331589/pexels-photo-36331589.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un caimán' },
+    { word:'owl', correct:'an', img:'https://images.pexels.com/photos/13681325/pexels-photo-13681325.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un búho' },
+    { word:'crab', correct:'a', img:'https://images.pexels.com/photos/31764068/pexels-photo-31764068.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'un cangrejo' },
+    { word:'sheep', correct:'a', img:'https://images.pexels.com/photos/36480527/pexels-photo-36480527.jpeg?auto=compress&cs=tinysrgb&w=700', desc:'una oveja' }
+  ];
+
+  const GAME_DURATION = 90; // seconds — longer than a tap-based challenge since speaking takes more time per round
+
+  let timeLeft = GAME_DURATION;
+  let timerInterval = null;
+  let score = 0;
+  let attempts = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  let roundActive = false; // true while listening/recording for the current round
+  let manualRecording = false;
+  let queue = [];
+  let currentQ = null;
+  let answerLog = [];
+
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let micStream = null;
+
+  const screens = {
+    welcome: document.getElementById('screen-welcome'),
+    activity: document.getElementById('screen-activity'),
+    final: document.getElementById('screen-final')
+  };
+
+  const timerPill = document.getElementById('timer-pill');
+  const timerValue = document.getElementById('timer-value');
+  const timerFill = document.getElementById('timer-fill');
+  const streakValue = document.getElementById('streak-value');
+  const scoreValue = document.getElementById('score-value');
+  const photoFrame = document.getElementById('photo-frame');
+  const imgLoading = document.getElementById('img-loading');
+  const questionImg = document.getElementById('question-img');
+  const challengeWordText = document.getElementById('challenge-word-text');
+  const feedbackToast = document.getElementById('feedback-toast');
+  const btnListen = document.getElementById('btn-listen');
+  const btnMic = document.getElementById('btn-mic');
+  const micLabel = document.getElementById('mic-label');
+  const micStatus = document.getElementById('mic-status');
+  const btnStart = document.getElementById('btn-start');
+  const btnRetry = document.getElementById('btn-retry');
+
+  /* ---------------- Natural human-voice pronunciation ----------------
+     Primary: a real recorded-quality neural voice (Amazon Polly, via a free
+     public relay) so the audio sounds like an actual person, not a robot.
+     Fallback: the browser's best built-in voice, only used if the network
+     voice can't be reached (offline, blocked, etc.), so audio always works. */
+  const ttsAudio = document.getElementById('tts-audio');
+  const NEURAL_VOICE = 'Joanna'; // warm, natural US-English neural voice, kept consistent all session
+  let neuralOk = true; // turns false after a failure so we stop retrying mid-session
+
+  let bestVoice = null;
+  function pickBestVoice(){
+    if(!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if(!voices.length) return null;
+    // American English only — never fall back to en-GB/en-AU/en-IN etc.
+    const usVoices = voices.filter(v => v.lang === 'en-US' || v.lang === 'en_US');
+    const priorityNames = [/Google US English/i, /Samantha/i, /Natural/i, /Aria/i, /Jenny/i, /Microsoft.*Online.*English/i];
+    for(const rx of priorityNames){
+      const v = usVoices.find(v => rx.test(v.name));
+      if(v) return v;
+    }
+    if(usVoices.length) return usVoices[0];
+    const anyEn = voices.find(v => v.lang && v.lang.startsWith('en'));
+    return anyEn || voices[0];
+  }
+  if('speechSynthesis' in window){
+    bestVoice = pickBestVoice();
+    window.speechSynthesis.onvoiceschanged = function(){ bestVoice = pickBestVoice(); };
+  }
+
+  function fallbackSpeak(text, onEnd){
+    if(!('speechSynthesis' in window)){
+      if(onEnd) onEnd();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    if(bestVoice) utter.voice = bestVoice;
+    utter.rate = 0.9;
+    utter.pitch = 1.0;
+    utter.volume = 1;
+    utter.onend = function(){ if(onEnd) onEnd(); };
+    utter.onerror = function(){ if(onEnd) onEnd(); };
+    window.speechSynthesis.speak(utter);
+  }
+
+  function speakText(text, onEnd, btnEl){
+    let finished = false;
+    const finish = function(){
+      if(finished) return;
+      finished = true;
+      if(btnEl) btnEl.classList.remove('speaking');
+      if(onEnd) onEnd();
+    };
+
+    if(!neuralOk){
+      fallbackSpeak(text, finish);
+      return;
+    }
+
+    const url = 'https://api.streamelements.com/kappa/v2/speech?voice=' + NEURAL_VOICE + '&text=' + encodeURIComponent(text);
+
+    let settled = false;
+    const safety = setTimeout(function(){
+      if(!settled){
+        settled = true;
+        neuralOk = false;
+        try{ ttsAudio.pause(); }catch(e){}
+        fallbackSpeak(text, finish);
+      }
+    }, 3500);
+
+    ttsAudio.onended = function(){
+      if(settled) return;
+      settled = true;
+      clearTimeout(safety);
+      finish();
+    };
+    ttsAudio.onerror = function(){
+      if(settled) return;
+      settled = true;
+      clearTimeout(safety);
+      neuralOk = false;
+      fallbackSpeak(text, finish);
+    };
+
+    try{
+      ttsAudio.src = url;
+      const p = ttsAudio.play();
+      if(p && p.catch){
+        p.catch(function(){
+          if(settled) return;
+          settled = true;
+          clearTimeout(safety);
+          neuralOk = false;
+          fallbackSpeak(text, finish);
+        });
+      }
+    }catch(e){
+      if(!settled){
+        settled = true;
+        clearTimeout(safety);
+        neuralOk = false;
+        fallbackSpeak(text, finish);
+      }
+    }
+  }
+
+  btnListen.addEventListener('click', function(){
+    if(!currentQ) return;
+    btnListen.classList.add('speaking');
+    // Only the bare word is spoken here — never the article — so listening never reveals the answer.
+    speakText(currentQ.word, null, btnListen);
+  });
+
+  /* ---------------- Speech recognition: listens to the student's answer and grades it ---------------- */
+  const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const supportsRecognition = !!SpeechRecognitionAPI;
+  let recognition = null;
+  if(supportsRecognition){
+    recognition = new SpeechRecognitionAPI();
+    recognition.lang = 'en-US';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 5;
+  }
+
+  function normalize(s){
+    return (s || '').toLowerCase().replace(/[^a-z\s]/g, ' ').replace(/\s+/g,' ').trim();
+  }
+  function normalizeWords(s){
+    const n = normalize(s);
+    return n ? n.split(' ') : [];
+  }
+  function hasPhraseAdjacent(words, w1, w2){
+    for(let i = 0; i < words.length - 1; i++){
+      if(words[i] === w1 && words[i+1] === w2) return true;
+    }
+    return false;
+  }
+
+  // The key discriminator is whether the student said "an" right before the word — short
+  // articles like "a" are often dropped by speech recognition, so its absence is treated
+  // as "a" rather than as a missing answer, while "an" must be explicitly heard.
+  function isAnswerCorrect(transcript, q){
+    const words = normalizeWords(transcript);
+    const wordTokens = q.word.toLowerCase().split(' ');
+    const firstWord = wordTokens[0];
+    const hasWord = wordTokens.every(w => words.indexOf(w) !== -1);
+    const hasAnBeforeWord = hasPhraseAdjacent(words, 'an', firstWord);
+    if(q.correct === 'an'){
+      return hasAnBeforeWord;
+    }
+    return hasWord && !hasAnBeforeWord;
+  }
+
+  /* ---------------- Mic recording (used both for the post-game playback log and, when supported, grading) ---------------- */
+  function stopMicStream(){
+    if(micStream){
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+  }
+
+  function startAnswerRecording(onStopped){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined'){
+      if(onStopped) onStopped(null);
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ audio:true }).then(function(stream){
+      micStream = stream;
+      recordedChunks = [];
+      mediaRecorder = new MediaRecorder(stream);
+      mediaRecorder.ondataavailable = function(e){ if(e.data && e.data.size > 0) recordedChunks.push(e.data); };
+      mediaRecorder.onstop = function(){
+        let url = null;
+        if(recordedChunks.length){
+          const blob = new Blob(recordedChunks, { type:'audio/webm' });
+          url = URL.createObjectURL(blob);
+        }
+        stopMicStream();
+        if(onStopped) onStopped(url);
+      };
+      mediaRecorder.start();
+    }).catch(function(){ if(onStopped) onStopped(null); /* recognition can still work even if recording fails */ });
+  }
+
+  function stopAnswerRecording(){
+    if(mediaRecorder && mediaRecorder.state !== 'inactive'){
+      try{ mediaRecorder.stop(); }catch(e){}
+    } else {
+      stopMicStream();
+    }
+  }
+
+  /* ---------------- Word queue (shuffled, reshuffles when exhausted) ---------------- */
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+  }
+
+  function refillQueue(){
+    let fresh = shuffle(QUESTIONS.map((_,i)=>i));
+    if(currentQ && fresh.length > 1){
+      const currentIdx = QUESTIONS.indexOf(currentQ);
+      if(fresh[0] === currentIdx){
+        [fresh[0], fresh[1]] = [fresh[1], fresh[0]];
+      }
+    }
+    queue = queue.concat(fresh);
+  }
+
+  function nextWord(){
+    if(queue.length === 0) refillQueue();
+    const idx = queue.shift();
+    currentQ = QUESTIONS[idx];
+
+    challengeWordText.textContent = currentQ.word;
+    imgLoading.style.display = 'flex';
+    imgLoading.textContent = 'Cargando imagen…';
+    questionImg.style.opacity = '0';
+    questionImg.alt = `Fotografía de ${currentQ.desc}.`;
+    questionImg.src = currentQ.img;
+    questionImg.onload = function(){
+      imgLoading.style.display = 'none';
+      questionImg.style.opacity = '1';
+    };
+    questionImg.onerror = function(){
+      imgLoading.textContent = 'No se pudo cargar la imagen.';
+    };
+
+    btnMic.classList.remove('listening','correct','wrong');
+    btnMic.disabled = false;
+    micLabel.textContent = 'TOCA Y HABLA';
+    micStatus.textContent = '';
+    feedbackToast.className = 'feedback-toast';
+    feedbackToast.innerHTML = '';
+    roundActive = false;
+    manualRecording = false;
+  }
+
+  /* ---------------- Timer ---------------- */
+  function formatTime(s){
+    const m = Math.floor(s/60);
+    const sec = s % 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec;
+  }
+
+  function tickTimer(){
+    timeLeft--;
+    timerValue.textContent = formatTime(Math.max(timeLeft,0));
+    timerFill.style.width = Math.max((timeLeft / GAME_DURATION) * 100, 0) + '%';
+    if(timeLeft <= 15){
+      timerPill.classList.add('urgent');
+    }
+    if(timeLeft <= 0){
+      endGame();
+    }
+  }
+
+  function startGame(){
+    timeLeft = GAME_DURATION;
+    score = 0;
+    attempts = 0;
+    streak = 0;
+    bestStreak = 0;
+    queue = [];
+    currentQ = null;
+    answerLog = [];
+
+    scoreValue.textContent = 0;
+    streakValue.textContent = 0;
+    timerValue.textContent = formatTime(GAME_DURATION);
+    timerFill.style.width = '100%';
+    timerPill.classList.remove('urgent');
+
+    nextWord();
+
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(tickTimer, 1000);
+  }
+
+  function showFeedback(mode, text){
+    feedbackToast.className = 'feedback-toast show ' + (mode === 'correct' ? 'correct' : 'incorrect');
+    const icon = mode === 'correct'
+      ? '<svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none"><path d="M12 9v4M12 16.5h.01M12 3l9 16H3L12 3z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    feedbackToast.innerHTML = icon + text;
+  }
+
+  function logAnswer(q, isCorrect, audioUrl){
+    const entry = { word: q.word, correct: q.correct, isCorrect: isCorrect, audioUrl: audioUrl || null };
+    answerLog.push(entry);
+    return entry;
+  }
+
+  function finishRound(isCorrect){
+    const q = currentQ;
+    const entry = logAnswer(q, isCorrect, null);
+
+    if(isCorrect){
+      score++;
+      streak++;
+      bestStreak = Math.max(bestStreak, streak);
+      scoreValue.textContent = score;
+      streakValue.textContent = streak;
+      btnMic.classList.add('correct');
+      micLabel.textContent = '¡CORRECTO!';
+      showFeedback('correct', '¡Correcto!');
+    } else {
+      streak = 0;
+      streakValue.textContent = 0;
+      btnMic.classList.add('wrong');
+      micLabel.textContent = 'ERA "' + q.correct.toUpperCase() + '"';
+      showFeedback('wrong', `Era “${q.correct} ${q.word}”.`);
+      photoFrame.classList.add('shake');
+      setTimeout(()=>photoFrame.classList.remove('shake'), 400);
+    }
+    speakText(q.correct + ' ' + q.word);
+
+    setTimeout(function(){
+      if(timeLeft > 0) nextWord();
+    }, 750);
+
+    return entry;
+  }
+
+  function startRecognitionAttempt(q){
+    let gotResult = false;
+    let logEntry = null;
+
+    // The recording finishes asynchronously (MediaRecorder.onstop). Scoring/feedback must not
+    // wait on it — instead, whenever the blob URL eventually resolves, attach it to whichever
+    // log entry this specific round already created (captured by closure, so it always points
+    // to the right round even if it resolves after the next round has started).
+    startAnswerRecording(function(url){
+      if(logEntry){
+        logEntry.audioUrl = url;
+      }
+    });
+
+    function finish(isCorrect){
+      logEntry = finishRound(isCorrect);
+    }
+
+    recognition.onresult = function(event){
+      gotResult = true;
+      const results = event.results[0];
+      const alternatives = [];
+      for(let i = 0; i < results.length; i++){ alternatives.push(results[i].transcript); }
+      const matched = alternatives.some(t => isAnswerCorrect(t, q));
+      stopAnswerRecording();
+      finish(matched);
+    };
+
+    recognition.onerror = function(event){
+      stopAnswerRecording();
+      if(!roundActive) return;
+      roundActive = false;
+      if(event.error === 'no-speech'){
+        micStatus.textContent = 'No detectamos tu voz.';
+      }
+      finish(false);
+    };
+
+    recognition.onend = function(){
+      if(!gotResult && roundActive){
+        roundActive = false;
+        stopAnswerRecording();
+        finish(false);
+      }
+    };
+
+    try{
+      recognition.start();
+    }catch(e){
+      stopAnswerRecording();
+      roundActive = false;
+      finish(false);
+    }
+  }
+
+  function startAttempt(){
+    if(!currentQ || roundActive) return;
+    roundActive = true;
+    attempts++;
+    btnMic.classList.add('listening');
+    btnMic.disabled = true;
+    micLabel.textContent = 'ESCUCHANDO…';
+    micStatus.textContent = 'Habla ahora…';
+    startRecognitionAttempt(currentQ);
+  }
+
+  function stopManualRecording(){
+    roundActive = false;
+    attempts++;
+    manualRecording = false;
+    btnMic.classList.remove('listening');
+    micLabel.textContent = 'REVELANDO…';
+    stopAnswerRecording();
+  }
+
+  btnMic.addEventListener('click', function(){
+    if(!currentQ) return;
+    if(supportsRecognition){
+      startAttempt();
+    } else {
+      if(!manualRecording){
+        manualRecording = true;
+        roundActive = true;
+        attempts++;
+        btnMic.classList.add('listening');
+        micLabel.textContent = 'DETENER GRABACIÓN';
+        micStatus.textContent = 'Grabando… di tu respuesta y luego toca de nuevo.';
+        startAnswerRecording(function(url){
+          // Manual fallback path: recording finished — reveal answer, no auto-grading, but still log audio.
+          const entry = finishRound(false);
+          entry.audioUrl = url;
+        });
+      } else {
+        stopAnswerRecording();
+      }
+    }
+  });
+
+  btnStart.addEventListener('click', ()=>{
+    screens.welcome.classList.remove('active');
+    screens.activity.classList.add('active');
+    startGame();
+  });
+
+  function renderAnswerLog(){
+    const listEl = document.getElementById('answer-log-list');
+    listEl.innerHTML = '';
+    if(!answerLog.length){
+      listEl.innerHTML = '<div class="answer-log-empty">No se registraron respuestas en esta ronda.</div>';
+      return;
+    }
+    answerLog.forEach(function(entry){
+      const row = document.createElement('div');
+      row.className = 'answer-log-row';
+      const iconClass = entry.isCorrect ? 'ok' : 'no';
+      const iconSvg = entry.isCorrect
+        ? '<svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      row.innerHTML = `
+        <div class="answer-log-head">
+          <span class="answer-log-icon ${iconClass}">${iconSvg}</span>
+          <span class="answer-log-word">${entry.correct} ${entry.word}</span>
+        </div>
+        ${entry.audioUrl ? `<audio class="answer-log-audio" controls src="${entry.audioUrl}"></audio>` : '<div class="answer-log-empty">Sin grabación disponible.</div>'}
+      `;
+      listEl.appendChild(row);
+    });
+  }
+
+  function endGame(){
+    if(timerInterval) clearInterval(timerInterval);
+    timerInterval = null;
+    if(recognition){
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      try{ recognition.abort(); }catch(e){}
+    }
+    stopAnswerRecording();
+    btnMic.disabled = true;
+    screens.activity.classList.remove('active');
+    screens.final.classList.add('active');
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('final-attempts').textContent = attempts;
+    const accuracy = attempts > 0 ? Math.round((score / attempts) * 100) : 0;
+    document.getElementById('final-accuracy').textContent = accuracy + '%';
+    document.getElementById('final-best-streak').textContent = bestStreak;
+    renderAnswerLog();
+  }
+
+  btnRetry.addEventListener('click', ()=>{
+    screens.final.classList.remove('active');
+    screens.activity.classList.add('active');
+    startGame();
+  });
+})();
+</script>
+
+</body>
+</html>
